@@ -4,10 +4,11 @@ members = [
     "crates/seb-config",
     "crates/seb-logging",
     "crates/seb-cef-sys",
+    "crates/seb-webkit-sys",
     "crates/seb-runtime",
 ]
 
 [workspace.package]
-version = "0.1.0"
+version = "0.2.0"
 edition = "2021"
 license = "MPL-2.0"

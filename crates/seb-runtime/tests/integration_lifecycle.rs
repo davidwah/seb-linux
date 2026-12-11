@@ -35,8 +35,9 @@ fn lifecycle_kiosk_config_logs_and_cleans_up() {
     assert!(!lock_path.exists(), "lockfile harus sudah dihapus saat keluar");
 
     let log_content = fs::read_to_string(&log_path).expect("file log harus ada");
-    assert!(log_content.contains("Memulai sesi SEB Linux v1"));
+    assert!(log_content.contains("Memulai sesi SEB Linux"));
     assert!(log_content.contains("startURL=https://exam.example.edu/kiosk, mode=Fullscreen"));
+    assert!(log_content.contains("Backend browser: GTK4 + WebKitGTK 6.0"));
     assert!(log_content.contains("Sesi SEB Linux selesai dengan bersih"));
 
     let _ = fs::remove_file(&log_path);

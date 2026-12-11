@@ -12,3 +12,4 @@ path = "src/main.rs"
 seb-config = { path = "../seb-config" }
 seb-logging = { path = "../seb-logging" }
 seb-cef-sys = { path = "../seb-cef-sys" }
+seb-webkit-sys = { path = "../seb-webkit-sys" }

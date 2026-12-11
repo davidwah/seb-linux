@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Halaman Uji Safe Exam Browser (Linux)</title>
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --surface: #ffffff;
+      --border: #d0d7de;
+      --text: #1f2328;
+      --muted: #57606a;
+      --primary: #0969da;
+      --primary-hover: #0550ae;
+      --danger: #cf222e;
+      --danger-hover: #a40e26;
+      --ok-bg: #dafbe1;
+      --ok-text: #116329;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      background: #1f2328;
+      color: #ffffff;
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 3px solid var(--primary);
+    }
+    header h1 {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 600;
+    }
+    .badge {
+      background: var(--ok-bg);
+      color: var(--ok-text);
+      padding: 3px 10px;
+      border-radius: 4px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+    main {
+      max-width: 880px;
+      margin: 28px auto;
+      padding: 0 20px;
+      display: grid;
+      gap: 20px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 20px 24px;
+    }
+    h2 {
+      margin: 0 0 12px;
+      font-size: 1.05rem;
+    }
+    dl {
+      margin: 0;
+      display: grid;
+      grid-template-columns: 170px 1fr;
+      gap: 8px 16px;
+      font-size: 0.9rem;
+    }
+    dt { color: var(--muted); font-weight: 600; }
+    dd {
+      margin: 0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      word-break: break-all;
+    }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    button, a.btn {
+      display: inline-block;
+      padding: 9px 16px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+      background: #f3f4f6;
+      color: var(--text);
+      text-decoration: none;
+      cursor: pointer;
+    }
+    button:hover { background: #e5e7eb; }
+    button:focus-visible, a.btn:focus-visible, textarea:focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+    }
+    a.btn-quit {
+      background: var(--danger);
+      border-color: var(--danger);
+      color: #ffffff;
+    }
+    a.btn-quit:hover {
+      background: var(--danger-hover);
+    }
+    textarea {
+      width: 100%;
+      min-height: 90px;
+      padding: 10px;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      font-family: inherit;
+      font-size: 0.95rem;
+    }
+    #test-status {
+      margin-top: 12px;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Safe Exam Browser Linux — Lingkungan Uji Interaktif</h1>
+    <span class="badge" id="seb-badge">Memeriksa User-Agent...</span>
+  </header>
+
+  <main>
+    <section class="card">
+      <h2>1. Telemetri Browser &amp; Display</h2>
+      <dl>
+        <dt>User-Agent</dt>
+        <dd id="ua">-</dd>
+        <dt>Ukuran Viewport</dt>
+        <dd id="vp">-</dd>
+      </dl>
+    </section>
+
+    <section class="card">
+      <h2>2. Verifikasi Kontrol Keamanan Browser</h2>
+      <p style="margin:0;font-size:0.9rem;color:var(--muted);">
+        Uji pembatasan yang aktif pada WebKitGTK: klik kanan diblokir, pintasan DevTools (<code>F12</code>, <code>Ctrl+Shift+I</code>, <code>Ctrl+U</code>) diblokir, dan popup eksternal ditolak.
+      </p>
+      <div class="actions">
+        <button type="button" id="btn-popup">Uji Buka Popup (window.open)</button>
+        <a class="btn" href="https://example.org" target="_blank" rel="noopener">Uji Link target="_blank"</a>
+      </div>
+      <div id="test-status">Status pengujian: siap.</div>
+    </section>
+
+    <section class="card">
+      <h2>3. Simulasi Soal Ujian &amp; Keluar Aman (quitURL)</h2>
+      <label for="answer" style="display:block;font-weight:600;margin-bottom:6px;font-size:0.9rem;">
+        Catatan pengujian sesi:
+      </label>
+      <textarea id="answer" placeholder="Ketik teks di sini untuk menguji input keyboard di Wayland/X11..."></textarea>
+      <div class="actions" style="justify-content:space-between;align-items:center;margin-top:16px;">
+        <span style="font-size:0.85rem;color:var(--muted);">Pintasan keluar (jika <code>allowQuit=true</code>): <code>Ctrl+Q</code></span>
+        <a class="btn btn-quit" href="https://seb.local/quit">Selesai &amp; Keluar Ujian (quitURL)</a>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    function updateTelemetry() {
+      const ua = navigator.userAgent;
+      document.getElementById('ua').textContent = ua;
+      document.getElementById('vp').textContent = window.innerWidth + ' x ' + window.innerHeight + ' px';
+      const badge = document.getElementById('seb-badge');
+      if (ua.includes('SEB/')) {
+        badge.textContent = 'SEB Terdeteksi';
+      } else {
+        badge.textContent = 'Browser Standar';
+      }
+    }
+    window.addEventListener('resize', updateTelemetry);
+    updateTelemetry();
+
+    document.getElementById('btn-popup').addEventListener('click', () => {
+      const w = window.open('https://example.org', '_blank', 'width=500,height=400');
+      const status = document.getElementById('test-status');
+      if (!w) {
+        status.textContent = 'Hasil: Popup eksternal berhasil DIBLOKIR (window.open mengembalikan null).';
+      } else {
+        status.textContent = 'Peringatan: Popup berhasil terbuka!';
+      }
+    });
+  </script>
+</body>
+</html>

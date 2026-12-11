@@ -14,6 +14,7 @@ extern "C" {
 
 extern "C" fn handle_os_signal(_sig: c_int) {
     SHUTDOWN_TRIGGERED.store(true, Ordering::SeqCst);
+    seb_webkit_sys::request_webkit_quit();
     seb_cef_sys::request_browser_quit();
 }
 
