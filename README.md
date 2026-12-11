@@ -1,13 +1,18 @@
-# SEB Linux
+# SEB Linux (v0.3.0)
 
-Implementasi Safe Exam Browser untuk Linux berbasis **Rust** dengan backend utama **GTK4 + WebKitGTK 6.0** (lintas Wayland & X11 untuk GNOME, KDE Plasma, Cinnamon, XFCE, MATE, dll.) serta dukungan opsional shim C++ CEF.
+Implementasi Safe Exam Browser untuk Linux berbasis **Rust** dengan backend utama **GTK4 + WebKitGTK 6.0** (berjalan native lintas Wayland & X11 di GNOME, KDE Plasma, Cinnamon, XFCE, MATE, dll.) serta dukungan opsional shim C++ CEF.
 
-## Struktur Workspace
-- `crates/seb-config`: Parser format `.seb` (`plnd` dan `pwdd`), dekompresi zlib/gzip, dekripsi RNCryptor v3 (AES-256-CBC + HMAC-SHA256 + PBKDF2), dan parser XML plist.
-- `crates/seb-logging`: Logger file *thread-safe* dengan *explicit flush* saat shutdown.
-- `crates/seb-webkit-sys`: Backend utama GUI Linux berbasis dynamic loading (`dlopen`) `libgtk-4.so.1` + `libwebkitgtk-6.0.so.4` (mendukung sesi ephemeral, fullscreen/windowed, blokir klik kanan/DevTools/popup, User-Agent `SEB/0.2.0`, serta pencegatan `quitURL` & `Ctrl+Q`).
-- `crates/seb-cef-sys`: Shim C++ opsional untuk Chromium Embedded Framework (`CEF_ROOT`).
-- `crates/seb-runtime`: Binary utama (`seb-linux`) dengan CLI `--config`, *single-instance lockfile*, penanganan sinyal `SIGTERM`/`SIGINT`, dan *graceful shutdown*.
+## Fitur Utama v0.3.0
+- **Kompatibilitas Penuh XML Plist SEB Windows & macOS (`seb-config`)**:
+  - Mendukung `.seb` plain (`plnd`), XML langsung, gzip, dan terenkripsi password (`pwdd` RNCryptor v3).
+  - Parser XML *depth-safe* untuk `<array>`/`<dict>` bersarang dan tag `<true />` / `<false />` / `<string />`.
+  - Memetakan `createNewDesktop` / `killExplorerShell` otomatis ke mode **Fullscreen / Kiosk**.
+- **Footer Taskbar & Menu Wi-Fi Interaktif (`seb-webkit-sys`)**:
+  - **Menu Jaringan Wi-Fi** terintegrasi di footer menggunakan NetworkManager (`nmcli`): siswa dapat memindai SSID dan berpindah jaringan Wi-Fi (terbuka maupun WPA2/WPA3) langsung dari dalam jendela SEB tanpa keluar dari sesi ujian.
+  - Tombol **Muat Ulang** (`Ctrl+R` / `F5`), indikator **Jam**, dan tombol **Keluar** yang dilindungi **Dialog Quit Password** (`hashedQuitPassword` SHA-256).
+  - Dukungan pembukaan link `target="_blank"` di dalam tampilan utama (`newBrowserWindowByLinkPolicy`) untuk kompatibilitas LMS/Moodle, blokir klik kanan, dan blokir DevTools/Print.
+- **Logging & Clean Lifecycle (`seb-logging`, `seb-runtime`)**:
+  - *Single-instance lockfile*, sesi browser *ephemeral*, handler `SIGINT`/`SIGTERM`, dan *explicit log flush*.
 
 ## Menjalankan Pengujian Otomatis
 ```bash
@@ -15,12 +20,12 @@ cargo test --workspace
 ```
 
 ## Mencoba Jendela Browser GUI Secara Langsung
-Mode Windowed:
-```bash
-cargo run --bin seb-linux -- --config tests/fixtures/demo_windowed.seb
-```
-
-Mode Fullscreen / Kiosk (keluar melalui tombol **quitURL** di halaman atau `Ctrl+Q`):
+Mode Demo Interaktif:
 ```bash
 cargo run --bin seb-linux -- --config tests/fixtures/demo_kiosk.seb
+```
+
+Membuka File Konfigurasi Ujian Sekolah (`.seb`):
+```bash
+cargo run --bin seb-linux -- --config ../UJIAN-SKOMDA.seb
 ```

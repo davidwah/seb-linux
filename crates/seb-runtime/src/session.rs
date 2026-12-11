@@ -2,7 +2,9 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 use seb_cef_sys::{is_native_cef_enabled, run_browser, BrowserLaunchOptions};
-use seb_config::{load_seb_file, verify_quit_password, BrowserViewMode, ExamSettings};
+use seb_config::{
+    load_seb_file, verify_quit_password, BrowserViewMode, ExamSettings, NewWindowPolicy,
+};
 use seb_logging::FileLogger;
 use seb_webkit_sys::{is_webkitgtk_available, run_webkit_browser, WebkitLaunchOptions};
 
@@ -43,16 +45,19 @@ pub fn run_session(args: &CliArgs) -> Result<(), String> {
     let log_path = args.log_path.clone().unwrap_or_else(default_log_path);
     let logger = FileLogger::new(&log_path, settings.log_level, settings.enable_logging)?;
 
-    logger.info("Runtime", "Memulai sesi SEB Linux v0.2");
+    logger.info("Runtime", "Memulai sesi SEB Linux v0.3");
     logger.info("Config", &format!("Konfigurasi dimuat dari '{}'", args.config_path.display()));
     logger.info(
         "Config",
         &format!(
-            "startURL={}, mode={:?}, allowQuit={}, allowDevTools={}",
+            "startURL={}, mode={:?}, allowQuit={}, quitPasswordRequired={}, allowDevTools={}, showTaskBar={}, allowWlan={}",
             resolved_url,
             settings.browser_view_mode,
             settings.allow_quit,
-            settings.allow_developer_tools
+            settings.hashed_quit_password.is_some(),
+            settings.allow_developer_tools,
+            settings.show_taskbar,
+            settings.allow_wlan
         ),
     );
 
@@ -72,11 +77,29 @@ pub fn run_session(args: &CliArgs) -> Result<(), String> {
             quit_url: settings.quit_url.clone(),
             fullscreen,
             allow_quit: settings.allow_quit,
+            require_quit_password: settings.hashed_quit_password.is_some(),
             allow_devtools: settings.allow_developer_tools,
+            allow_reload: settings.allow_reload,
+            show_reload_button: settings.show_reload_button,
+            show_taskbar: settings.show_taskbar,
+            show_time: settings.show_time,
+            allow_wlan: settings.allow_wlan,
+            open_new_window_in_same: matches!(
+                settings.new_window_by_link_policy,
+                NewWindowPolicy::OpenInSameWindow
+            ),
             headless_smoke_exit: args.headless_smoke_exit,
             auto_close_ms: args.auto_close_ms,
         };
-        run_webkit_browser(&wk_opts)
+        run_webkit_browser(&wk_opts, |candidate| {
+            let valid = verify_quit_password(&settings, candidate);
+            if valid {
+                logger.info("Security", "Verifikasi Quit Password berhasil");
+            } else {
+                logger.warn("Security", "Percobaan Quit Password gagal (password salah)");
+            }
+            valid
+        })
     } else {
         logger.info(
             "Browser",
