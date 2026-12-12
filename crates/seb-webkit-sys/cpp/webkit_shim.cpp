@@ -1163,7 +1163,7 @@ extern "C" int seb_webkit_run(
     if (settings) {
         g_api.webkit_settings_set_enable_developer_extras(settings, config->allow_devtools ? 1 : 0);
         g_api.webkit_settings_set_enable_back_forward_navigation_gestures(settings, 0);
-        g_api.webkit_settings_set_user_agent_with_application_details(settings, "SEB", "0.3.0");
+        g_api.webkit_settings_set_user_agent_with_application_details(settings, "SEB", "0.4.0");
     }
 
     g_api.g_signal_connect_data(

@@ -44,6 +44,19 @@ mod tests {
     }
 
     #[test]
+    fn cli_accepts_positional_file_and_file_uri() {
+        let ok = cli::parse_args(vec![
+            "seb-linux".into(),
+            "file:///home/siswa/Downloads/UJIAN%20SKOMDA%20(1).seb".into(),
+        ])
+        .unwrap();
+        assert_eq!(
+            ok.config_path.to_string_lossy(),
+            "/home/siswa/Downloads/UJIAN SKOMDA (1).seb"
+        );
+    }
+
+    #[test]
     fn instance_lock_prevents_second_instance_and_cleans_up() {
         let lock_path = std::env::temp_dir().join(format!("seb_lock_unit_{}.lock", std::process::id()));
         let _ = std::fs::remove_file(&lock_path);

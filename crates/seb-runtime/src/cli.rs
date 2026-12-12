@@ -18,6 +18,48 @@ pub struct CliArgs {
     pub auto_close_ms: u32,
 }
 
+/// Mengubah argumen path atau URI `file:///...` (dengan percent-encoding seperti `%20`) menjadi `PathBuf`.
+pub fn normalize_config_arg(raw: &str) -> PathBuf {
+    if let Some(rest) = raw.strip_prefix("file://localhost/") {
+        PathBuf::from(format!("/{}", percent_decode(rest)))
+    } else if let Some(rest) = raw.strip_prefix("file:///") {
+        PathBuf::from(format!("/{}", percent_decode(rest)))
+    } else if let Some(rest) = raw.strip_prefix("file://") {
+        PathBuf::from(percent_decode(rest))
+    } else {
+        PathBuf::from(raw)
+    }
+}
+
+fn percent_decode(input: &str) -> String {
+    let bytes = input.as_bytes();
+    let mut out = Vec::with_capacity(bytes.len());
+    let mut i = 0;
+    while i < bytes.len() {
+        if bytes[i] == b'%' && i + 2 < bytes.len() {
+            let hi = hex_val(bytes[i + 1]);
+            let lo = hex_val(bytes[i + 2]);
+            if let (Some(h), Some(l)) = (hi, lo) {
+                out.push((h << 4) | l);
+                i += 3;
+                continue;
+            }
+        }
+        out.push(bytes[i]);
+        i += 1;
+    }
+    String::from_utf8_lossy(&out).into_owned()
+}
+
+fn hex_val(b: u8) -> Option<u8> {
+    match b {
+        b'0'..=b'9' => Some(b - b'0'),
+        b'a'..=b'f' => Some(b - b'a' + 10),
+        b'A'..=b'F' => Some(b - b'A' + 10),
+        _ => None,
+    }
+}
+
 pub fn parse_args<I>(args: I) -> Result<CliArgs, String>
 where
     I: IntoIterator<Item = String>,
@@ -37,7 +79,7 @@ where
         match arg.as_str() {
             "--config" | "-c" => {
                 let val = iter.next().ok_or("Argumen --config membutuhkan path file .seb")?;
-                config_path = Some(PathBuf::from(val));
+                config_path = Some(normalize_config_arg(&val));
             }
             "--password" | "-p" => {
                 let val = iter.next().ok_or("Argumen --password membutuhkan nilai")?;
@@ -69,8 +111,15 @@ where
             "--smoke-exit" => {
                 headless_smoke_exit = true;
             }
+            "--version" | "-V" => {
+                return Err(format!("seb-linux {}", env!("CARGO_PKG_VERSION")));
+            }
             "--help" | "-h" => {
-                return Err("Penggunaan: seb-linux --config <file.seb> [--password <pwd>] [--backend webkit|cef] [--log <file.log>] [--lock <file.lock>] [--auto-close-ms <ms>] [--smoke-exit]".to_string());
+                return Err("Penggunaan: seb-linux [--config] <file.seb> [--password <pwd>] [--backend webkit|cef] [--log <file.log>] [--lock <file.lock>]".to_string());
+            }
+            other if !other.starts_with('-') && config_path.is_none() => {
+                // Mendukung argumen posisional dari File Manager / .desktop (`seb-linux %u` atau `seb-linux ujian.seb`).
+                config_path = Some(normalize_config_arg(other));
             }
             other => {
                 return Err(format!("Argumen tidak dikenal: {other}"));
@@ -78,7 +127,7 @@ where
         }
     }
 
-    let config_path = config_path.ok_or("Path konfigurasi wajib diisi (--config <file.seb>)")?;
+    let config_path = config_path.ok_or("Path konfigurasi wajib diisi (seb-linux <file.seb> atau --config <file.seb>)")?;
     Ok(CliArgs {
         config_path,
         password,

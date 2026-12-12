@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
+  <mime-type type="application/seb">
+    <comment>Safe Exam Browser Configuration</comment>
+    <comment xml:lang="id">Konfigurasi Ujian Safe Exam Browser</comment>
+    <alias type="application/x-seb"/>
+    <icon name="seb-linux"/>
+    <glob-deleteall/>
+    <glob pattern="*.seb"/>
+    <magic priority="60">
+      <match type="string" offset="0" value="plnd"/>
+      <match type="string" offset="0" value="pwdd"/>
+      <match type="string" offset="0" value="pswd"/>
+      <match type="string" offset="0" value="pkhs"/>
+    </magic>
+  </mime-type>
+</mime-info>

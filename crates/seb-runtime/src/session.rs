@@ -45,7 +45,7 @@ pub fn run_session(args: &CliArgs) -> Result<(), String> {
     let log_path = args.log_path.clone().unwrap_or_else(default_log_path);
     let logger = FileLogger::new(&log_path, settings.log_level, settings.enable_logging)?;
 
-    logger.info("Runtime", "Memulai sesi SEB Linux v0.3");
+    logger.info("Runtime", "Memulai sesi SEB Linux v0.4");
     logger.info("Config", &format!("Konfigurasi dimuat dari '{}'", args.config_path.display()));
     logger.info(
         "Config",

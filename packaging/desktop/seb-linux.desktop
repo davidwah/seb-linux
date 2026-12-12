@@ -1,0 +1,15 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Safe Exam Browser
+GenericName=Exam Browser
+Comment=Open Safe Exam Browser (.seb) exam configuration
+Comment[id]=Buka file konfigurasi ujian Safe Exam Browser (.seb)
+Exec=seb-linux %u
+TryExec=seb-linux
+Icon=seb-linux
+Terminal=false
+Categories=Education;Network;WebBrowser;
+MimeType=application/seb;application/x-seb;x-scheme-handler/seb;x-scheme-handler/sebs;
+StartupNotify=true
+StartupWMClass=seb-linux
